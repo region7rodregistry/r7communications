@@ -17,11 +17,13 @@ export const CHAT_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
     description:
       'Search MBMS memos. Matches a full or partial memo number (e.g. "CO-2026-ORD-0012" or "0012"), words in the title/description, ' +
       'author/focal, signatory, recipient, creator or receiver name. Optional filters narrow by status, type, department and created-date range. ' +
-      'Returns the best matches (newest first among equal matches) with a "link" to each memo page. Call with no query to list recent memos matching the filters.',
+      'Returns the best matches (newest first among equal matches): link, number, title, type, department, stage (plain-language status), ' +
+      'created date, creating account, author with division, signatory. Call with no query to list recent memos matching the filters.',
     input_schema: {
       type: 'object',
       properties: {
         query: { type: 'string', description: 'Memo number, words from the title, or a person/office name.' },
+        author: { type: 'string', description: 'Only memos whose Author/Focal matches this name (any order, e.g. "Marlou Parba" or "Parba").' },
         status: { type: 'string', enum: STATUSES },
         memo_type: { type: 'string', enum: TYPES },
         department: { type: 'string', enum: DEPARTMENTS },
@@ -49,12 +51,26 @@ export const CHAT_TOOLS: Anthropic.Beta.BetaToolUnion[] = [
   {
     name: 'get_memo_stats',
     description:
-      'Counts of memos created in a year: by status, by type and by department, plus how many approved memos are released but not yet received, ' +
-      'approved but not yet released, and pending (waiting for signature).',
+      'Counts of memos created in a year, largest first: by stage (pending, signed, approved-not-released, released-waiting-for-receipt, ' +
+      'received, archived, cancelled), by type, by department, top 10 authors, with PDF, action taken.',
     input_schema: {
       type: 'object',
       properties: {
         year: { type: 'integer', description: 'Calendar year. Defaults to the current year.' },
+      },
+      required: [],
+    },
+  },
+  {
+    name: 'get_author_summary',
+    description:
+      'Authors (Author/Focal) and their memos. With an author name: their division, total memos, counts by stage and type, and their 5 latest memos with links. ' +
+      'Without a name: every author ranked by number of memos, with division, pending count and latest memo date. Optional year filter.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        author: { type: 'string', description: 'Name in any order, e.g. "Parba", "Marlou Parba", "PARBA, MARLOU G.". Omit to list all authors.' },
+        year: { type: 'integer', description: 'Only memos created in this year. Omit for all years.' },
       },
       required: [],
     },
