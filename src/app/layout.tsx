@@ -5,6 +5,7 @@ import { AuthProvider } from '@/contexts/AuthContext'
 import { SidebarProvider } from '@/contexts/SidebarContext'
 import { ToastProvider } from '@/components/ui/toast'
 import { Toaster } from '@/components/shared/Toaster'
+import { ChatWidget } from '@/components/chat/ChatWidget'
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -32,6 +33,7 @@ export default function RootLayout({
               {children}
             </SidebarProvider>
             <Toaster />
+            <ChatWidget />
           </AuthProvider>
         </ToastProvider>
       </body>
